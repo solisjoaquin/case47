@@ -972,6 +972,80 @@
     .sidebar::-webkit-scrollbar-thumb {
       background: rgba(201, 168, 76, 0.15);
     }
+
+    /* VERDICT OVERLAY */
+    #verdictOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 18, 9, 0.98);
+      z-index: 1000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .verdict-content {
+      max-width: 600px;
+    }
+
+    .verdict-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 72px;
+      letter-spacing: 10px;
+      margin-bottom: 20px;
+    }
+
+    .verdict-title.correct { color: var(--gold); }
+    .verdict-title.wrong { color: var(--blood); }
+
+    .verdict-box {
+      background: rgba(58, 50, 40, 0.3);
+      border: 1px solid rgba(201, 168, 76, 0.2);
+      padding: 30px;
+      border-radius: 2px;
+      margin-top: 30px;
+    }
+
+    .verdict-culprit {
+      font-family: 'Special Elite', cursive;
+      font-size: 24px;
+      color: var(--paper);
+      margin-bottom: 15px;
+    }
+
+    .verdict-explanation {
+      font-size: 14px;
+      color: var(--aged);
+      line-height: 1.8;
+      text-align: left;
+    }
+
+    .accuse-btn {
+      background: var(--blood);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 12px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.2s;
+    }
+
+    .accuse-btn:hover {
+      background: #a52a2a;
+      transform: scale(1.05);
+    }
   </style>
 </head>
 
@@ -995,6 +1069,18 @@
 
   <!-- NOTIFICATION -->
   <div class="notification" id="notification"></div>
+
+  <!-- VERDICT OVERLAY -->
+  <div id="verdictOverlay">
+    <div class="verdict-content">
+      <div id="verdictTitle" class="verdict-title">VERDICTO</div>
+      <div class="verdict-box">
+        <div id="verdictCulprit" class="verdict-culprit"></div>
+        <div id="verdictExplanation" class="verdict-explanation"></div>
+      </div>
+      <button class="welcome-btn" style="margin-top: 40px; opacity: 1; animation: none;" onclick="location.reload()">NUEVA INVESTIGACIÓN</button>
+    </div>
+  </div>
 
   <!-- HEADER -->
   <div class="header">
@@ -1157,10 +1243,30 @@
       renderWitnessList();
     }
 
-    function startGame() {
+    async function startGame() {
       const welcome = document.getElementById('welcome');
-      welcome.classList.add('fade-out');
-      setTimeout(() => welcome.style.display = 'none', 800);
+      const startBtn = welcome.querySelector('.welcome-btn');
+      
+      startBtn.textContent = 'GENERANDO EXPEDIENTE...';
+      startBtn.disabled = true;
+
+      try {
+        const res = await fetch(`${WORKER_URL}/new-game`, { method: 'POST' });
+        const data = await res.json();
+        
+        if (data.ok) {
+          showNotification('EXPEDIENTE GENERADO. COMIENZA LA CAZA.');
+          welcome.classList.add('fade-out');
+          setTimeout(() => welcome.style.display = 'none', 800);
+        } else {
+          throw new Error(data.error);
+        }
+      } catch (e) {
+        console.error('Error starting game:', e);
+        showNotification('ERROR AL GENERAR CASO');
+        startBtn.textContent = 'REINTENTAR';
+        startBtn.disabled = false;
+      }
     }
 
     // ═══════════════════════════════════════════════
@@ -1239,8 +1345,58 @@
         <div class="stat-value" style="font-size:12px; color:${trust < 30 ? '#c9524c' : trust < 60 ? 'var(--gold)' : '#81c784'}">${trustLabel}</div>
         <div class="stat-label">Estado</div>
       </div>
+      <div class="stat" style="display: flex; align-items: center; justify-content: center;">
+         <button class="accuse-btn" onclick="accuseWitness('${w.id}')">ACUSAR</button>
+      </div>
     </div>
   `;
+    }
+
+    async function accuseWitness(witnessId) {
+      const w = WITNESSES.find(x => x.id === witnessId);
+      const confirmMsg = `¿Estás seguro de que ${w.name.toUpperCase()} es el culpable?\n\nSi fallas, la investigación se cerrará.`;
+      if (!confirm(confirmMsg)) return;
+
+      try {
+        const res = await fetch(`${WORKER_URL}/accuse`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accusation: witnessId })
+        });
+        const data = await res.json();
+
+        showVerdict(data);
+      } catch (e) {
+        console.error('Error accusing:', e);
+        showNotification('ERROR EN LA ACUSACIÓN');
+      }
+    }
+
+    function showVerdict(data) {
+      const overlay = document.getElementById('verdictOverlay');
+      const title = document.getElementById('verdictTitle');
+      const culpritSpan = document.getElementById('verdictCulprit');
+      const expDiv = document.getElementById('verdictExplanation');
+
+      overlay.style.display = 'flex';
+      
+      if (data.correct) {
+        title.textContent = '¡CASO CERRADO!';
+        title.className = 'verdict-title correct';
+        culpritSpan.textContent = `CULPABLE: ${data.culprit.toUpperCase()}`;
+      } else {
+        title.textContent = '¡FALLASTE!';
+        title.className = 'verdict-title wrong';
+        culpritSpan.textContent = `EL CULPABLE ERA: ${data.culprit.toUpperCase()}`;
+      }
+
+      const caseData = data.fullCase;
+      expDiv.innerHTML = `
+        <p><strong>Motivo:</strong> ${caseData.motive}</p><br>
+        <p><strong>Método:</strong> ${caseData.method}</p><br>
+        <p><strong>La mentira:</strong> ${caseData.alibi}</p><br>
+        <p style="margin-top: 10px; opacity: 0.7; font-style: italic;">"La verdad siempre sale a la luz, tarde o temprano."</p>
+      `;
     }
 
     // ═══════════════════════════════════════════════
