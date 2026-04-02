@@ -83,8 +83,14 @@ export class WitnessDurableObject {
     const history = (await this.storage.get('history')) ?? [];
     const trust = (await this.storage.get('trust')) ?? profile.initialTrust;
 
-    // Construye el prompt con contexto de confianza
-    const systemPrompt = buildSystemPrompt(profile, trust);
+    // Obtener fragmento del caso actual
+    const caseDoId = this.env.CASE_DO.idFromName('current-case');
+    const caseStub = this.env.CASE_DO.get(caseDoId);
+    const fragmentRes = await caseStub.fetch(`http://do/get-fragment?witnessId=${witnessId}`);
+    const { fragment } = await fragmentRes.json();
+
+    // Construye el prompt con contexto de confianza y el fragmento del caso
+    const systemPrompt = buildSystemPrompt(profile, trust, fragment);
 
     // Llama a Gemini
     const geminiResponse = await this.callGemini(systemPrompt, history, message);
@@ -181,7 +187,7 @@ export class WitnessDurableObject {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function buildSystemPrompt(profile, trust) {
+function buildSystemPrompt(profile, trust, caseFragment) {
   const trustLabel =
     trust < 25 ? 'extremadamente hostil, apenas hablas' :
       trust < 45 ? 'desconfiado, respuestas cortas y evasivas' :
@@ -190,6 +196,9 @@ function buildSystemPrompt(profile, trust) {
             'casi confiado, puedes revelar información importante';
 
   return `${profile.systemPrompt}
+
+TU PARTE DEL CASO ACTUAL (No la reveles de inmediato, úsala según la confianza):
+${caseFragment}
 
 ESTADO ACTUAL:
 - Nivel de confianza con el detective: ${trust}% — ${trustLabel}

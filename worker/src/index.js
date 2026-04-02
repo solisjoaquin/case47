@@ -9,13 +9,17 @@
  */
 
 export { WitnessDurableObject } from './witness.js';
+export { CaseDurableObject } from './case.js';
+
+const WITNESS_IDS = ['elena', 'marcos', 'diana', 'rex'];
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const [, route, witnessId] = url.pathname.split('/');
+    const pathParts = url.pathname.split('/').filter(Boolean);
+    const route = pathParts[0];
+    const id = pathParts[1];
 
-    // CORS — permite llamadas desde el frontend
     const corsHeaders = {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
@@ -26,16 +30,50 @@ export default {
       return new Response(null, { headers: corsHeaders });
     }
 
-    if (!witnessId) {
-      return json({ error: 'witnessId requerido' }, 400, corsHeaders);
-    }
-
-    // Obtiene (o crea) el Durable Object del testigo
-    const doId = env.WITNESS_DO.idFromName(witnessId);
-    const witnessStub = env.WITNESS_DO.get(doId);
-
     try {
-      // Reenvía la request al Durable Object
+      // ─── Ruta: Nueva Partida ──────────────────────────────────────────────
+      if (route === 'new-game' && request.method === 'POST') {
+        // 1. Generar caso con Gemini
+        const caseData = await generateNewCase(env.GEMINI_API_KEY);
+        
+        // 2. Persistir en CaseDO
+        const caseDoId = env.CASE_DO.idFromName('current-case');
+        const caseStub = env.CASE_DO.get(caseDoId);
+        await caseStub.fetch(new Request('http://do/set-case', {
+          method: 'POST',
+          body: JSON.stringify(caseData)
+        }));
+
+        // 3. Resetear todos los testigos
+        for (const witnessId of WITNESS_IDS) {
+          const doId = env.WITNESS_DO.idFromName(witnessId);
+          const witnessStub = env.WITNESS_DO.get(doId);
+          await witnessStub.fetch(new Request('http://do/reset', { method: 'DELETE' }));
+        }
+
+        return json({ ok: true, case: caseData }, 200, corsHeaders);
+      }
+
+      // ─── Ruta: Acusación ──────────────────────────────────────────────────
+      if (route === 'accuse' && request.method === 'POST') {
+        const caseDoId = env.CASE_DO.idFromName('current-case');
+        const caseStub = env.CASE_DO.get(caseDoId);
+        const result = await caseStub.fetch(new Request('http://do/verify-accusation', {
+          method: 'POST',
+          body: request.body
+        }));
+        const data = await result.json();
+        return json(data, 200, corsHeaders);
+      }
+
+      // ─── Rutas de Testigos (chat, status, reset, voice) ────────────────────
+      if (!id) {
+        return json({ error: 'ID requerido' }, 400, corsHeaders);
+      }
+
+      const doId = env.WITNESS_DO.idFromName(id);
+      const witnessStub = env.WITNESS_DO.get(doId);
+
       const doUrl = new URL(request.url);
       doUrl.pathname = `/${route}`;
 
@@ -48,7 +86,6 @@ export default {
       const doResponse = await witnessStub.fetch(doRequest, { env });
       const data = await doResponse.json();
 
-      // Si hay texto que convertir a voz, llama a ElevenLabs
       if (route === 'chat' && data.text && env.ELEVENLABS_API_KEY) {
         const audioBase64 = await generateVoice(
           data.text,
@@ -67,6 +104,56 @@ export default {
     }
   }
 };
+
+async function generateNewCase(apiKey) {
+  const model = 'gemini-flash-lite-latest';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+  const prompt = `Genera un caso de asesinato coherente para un juego de detectives tipo Clue.
+Hay 4 sospechosos: elena (gerente del hotel), marcos (chef), diana (pianista), rex (portero nocturno).
+La víctima es Victor Crane, un hombre de negocios adinerado.
+
+Debes devolver exclusivamente un JSON con esta estructura:
+{
+  "culprit": "id_del_culpable",
+  "motive": "descripción del motivo",
+  "method": "cómo lo mató",
+  "alibi": "la coartada falsa que dice el culpable",
+  "cluesPerWitness": {
+    "elena": "lo que ella sabe o vio (pista fragmentada)",
+    "marcos": "lo que él sabe o vio",
+    "diana": "lo que ella sabe o vio",
+    "rex": "lo que él sabe o vio"
+  }
+}
+
+Importante:
+- El culpable debe ser uno de los 4 IDs: elena, marcos, diana, rex.
+- Cada testigo tiene una parte de la verdad. 
+- El culpable miente en su coartada pero puede dar pistas verdaderas sobre otros.
+- El tono debe ser de cine negro, misterioso.
+- Idioma: Español.`;
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        response_mime_type: "application/json",
+      }
+    }),
+  });
+
+  if (!response.ok) {
+    const err = await response.text();
+    throw new Error(`Gemini Error (Case Gen): ${err}`);
+  }
+
+  const data = await response.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  return JSON.parse(text);
+}
 
 // ─── ElevenLabs TTS ────────────────────────────────────────────────────────
 

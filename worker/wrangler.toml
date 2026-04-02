@@ -11,9 +11,17 @@ compatibility_flags = ["nodejs_compat"]
 name = "WITNESS_DO"
 class_name = "WitnessDurableObject"
 
+[[durable_objects.bindings]]
+name = "CASE_DO"
+class_name = "CaseDurableObject"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["WitnessDurableObject"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["CaseDurableObject"]
 
 # ── Variables de entorno ──────────────────────────────────────────────────────
 # NO pongas las keys aquí directamente — usa `wrangler secret put` (ver README)
