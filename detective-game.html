@@ -793,7 +793,7 @@
     .welcome-line {
       font-family: 'Bebas Neue', sans-serif;
       letter-spacing: 12px;
-      font-size: 11px;
+      font-size: 14px;
       color: var(--gold);
       opacity: 0;
       animation: revealLine 0.6s ease forwards;
@@ -814,7 +814,7 @@
     }
 
     .welcome-sub {
-      font-size: 13px;
+      font-size: 15px;
       color: var(--smoke);
       font-style: italic;
       margin-bottom: 40px;
@@ -834,8 +834,6 @@
       color: var(--gold);
       cursor: pointer;
       transition: all 0.3s;
-      opacity: 0;
-      animation: revealLine 0.6s ease 0.9s forwards;
     }
 
     .welcome-btn:hover {
@@ -845,28 +843,60 @@
     }
 
     .welcome-case-desc {
-      position: absolute;
-      bottom: 40px;
-      left: 50%;
-      transform: translateX(-50%);
-      max-width: 600px;
+      max-width: 620px;
+      width: 90%;
       text-align: center;
       opacity: 0;
-      animation: revealLine 0.6s ease 1.2s forwards;
+      animation: revealLine 0.6s ease 0.9s forwards;
+      margin-top: 28px;
     }
 
     .welcome-case-desc p {
-      font-size: 11px;
-      color: var(--smoke);
-      line-height: 1.8;
-      border: 1px solid rgba(201, 168, 76, 0.15);
-      padding: 16px 24px;
-      background: rgba(58, 50, 40, 0.2);
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.88);
+      line-height: 1.9;
+      border: 1px solid rgba(201, 168, 76, 0.25);
+      padding: 22px 30px;
+      background: rgba(58, 50, 40, 0.3);
+      font-family: 'Courier Prime', monospace;
+      letter-spacing: 0.3px;
     }
 
     .welcome-case-desc p strong {
       color: var(--gold);
       font-family: 'Special Elite', cursive;
+    }
+
+    /* Typewriter cursor */
+    .typewriter-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: var(--gold);
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: cursor-blink 0.75s step-end infinite;
+    }
+
+    @keyframes cursor-blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0;
+      }
+    }
+
+    .welcome-btn-wrap {
+      opacity: 0;
+      margin-top: 32px;
+    }
+
+    .welcome-btn-wrap.visible {
+      animation: revealLine 0.6s ease forwards;
     }
 
     @keyframes revealLine {
@@ -989,8 +1019,13 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
     }
 
     .verdict-content {
@@ -1004,8 +1039,13 @@
       margin-bottom: 20px;
     }
 
-    .verdict-title.correct { color: var(--gold); }
-    .verdict-title.wrong { color: var(--blood); }
+    .verdict-title.correct {
+      color: var(--gold);
+    }
+
+    .verdict-title.wrong {
+      color: var(--blood);
+    }
 
     .verdict-box {
       background: rgba(58, 50, 40, 0.3);
@@ -1056,14 +1096,11 @@
     <p class="welcome-line">DEPARTAMENTO DE HOMICIDIOS — CASO #47</p>
     <h1 class="welcome-title">La <span>Última</span><br>Noche</h1>
     <p class="welcome-sub">Una noche. Un muerto. Cuatro testigos que mienten.</p>
-    <button class="welcome-btn" onclick="startGame()">INICIAR INVESTIGACIÓN</button>
-    <div class="welcome-case-desc">
-      <p>
-        <strong>Victor Crane</strong> apareció muerto en el Hotel Astoria a las 3:47 AM.
-        Cuatro personas lo vieron esa noche. Cada uno esconde algo.
-        Tu trabajo: hablar con ellos, detectar contradicciones, resolver el caso.<br><br>
-        <em>Powered by Cloudflare Durable Objects + ElevenLabs Voice AI</em>
-      </p>
+    <div class="welcome-case-desc" id="welcomeCaseDesc">
+      <p id="welcomeTypewriter"></p>
+    </div>
+    <div class="welcome-btn-wrap" id="welcomeBtnWrap">
+      <button class="welcome-btn" onclick="startGame()">INICIAR INVESTIGACIÓN</button>
     </div>
   </div>
 
@@ -1078,7 +1115,8 @@
         <div id="verdictCulprit" class="verdict-culprit"></div>
         <div id="verdictExplanation" class="verdict-explanation"></div>
       </div>
-      <button class="welcome-btn" style="margin-top: 40px; opacity: 1; animation: none;" onclick="location.reload()">NUEVA INVESTIGACIÓN</button>
+      <button class="welcome-btn" style="margin-top: 40px; opacity: 1; animation: none;"
+        onclick="location.reload()">NUEVA INVESTIGACIÓN</button>
     </div>
   </div>
 
@@ -1108,7 +1146,7 @@
       <div class="sidebar-label">TESTIGOS — 4 IDENTIFICADOS</div>
       <div id="witnessList"></div>
       <div style="padding: 20px; border-top: 1px solid rgba(201, 168, 76, 0.1); margin-top: auto;">
-        <button onclick="resetGame()" 
+        <button onclick="resetGame()"
           style="width: 100%; padding: 12px; background: transparent; border: 1px solid var(--blood); color: var(--blood); font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px; cursor: pointer; border-radius: 2px; transition: all 0.2s; opacity: 0.6;"
           onmouseover="this.style.opacity='1'; this.style.background='rgba(139, 26, 26, 0.1)'"
           onmouseout="this.style.opacity='0.6'; this.style.background='transparent'">
@@ -1152,6 +1190,80 @@
   </div>
 
   <script>
+    // ═══════════════════════════════════════════════
+    // TYPEWRITER ANIMATION — WELCOME SCREEN
+    // ═══════════════════════════════════════════════
+    (function initTypewriter() {
+      const rawHTML = `<strong>Victor Crane</strong> apareció muerto en el Hotel Astoria a las 3:47 AM. Cuatro personas lo vieron esa noche. Cada uno esconde algo. Tu trabajo: hablar con ellos, detectar contradicciones, resolver el caso.\n\n<em>Powered by Cloudflare Durable Objects + ElevenLabs Voice AI</em>`;
+
+      // Parse the HTML into an array of {char, isTag} tokens so we can type
+      // visible characters while preserving HTML tags intact
+      function tokenize(html) {
+        const tokens = [];
+        let i = 0;
+        while (i < html.length) {
+          if (html[i] === '<') {
+            const end = html.indexOf('>', i);
+            if (end !== -1) {
+              tokens.push({ type: 'tag', value: html.slice(i, end + 1) });
+              i = end + 1;
+              continue;
+            }
+          }
+          if (html[i] === '\n') {
+            tokens.push({ type: 'br', value: '<br>' });
+            i++;
+            continue;
+          }
+          tokens.push({ type: 'char', value: html[i] });
+          i++;
+        }
+        return tokens;
+      }
+
+      // Start typing after the subtitle anim finishes (≈1.2s delay)
+      const DELAY_START = 1300; // ms
+      const CHAR_SPEED = 28;   // ms per character
+
+      window.addEventListener('DOMContentLoaded', () => {
+        const target = document.getElementById('welcomeTypewriter');
+        const btnWrap = document.getElementById('welcomeBtnWrap');
+        if (!target || !btnWrap) return;
+
+        const tokens = tokenize(rawHTML);
+        const cursor = document.createElement('span');
+        cursor.className = 'typewriter-cursor';
+        target.appendChild(cursor);
+
+        let idx = 0;
+        let rendered = '';
+
+        function type() {
+          if (idx >= tokens.length) {
+            // Done — remove cursor, show button
+            cursor.remove();
+            btnWrap.classList.add('visible');
+            return;
+          }
+          const token = tokens[idx++];
+          if (token.type === 'char') {
+            rendered += token.value;
+          } else {
+            // tag or br — inject instantly, no character delay
+            rendered += token.value;
+          }
+          target.innerHTML = rendered;
+          target.appendChild(cursor);
+
+          // Only delay on real characters, not markup
+          const delay = token.type === 'char' ? CHAR_SPEED : 0;
+          setTimeout(type, delay);
+        }
+
+        setTimeout(type, DELAY_START);
+      });
+    })();
+
     // ═══════════════════════════════════════════════
     // WITNESSES DATA
     // ═══════════════════════════════════════════════
@@ -1246,14 +1358,14 @@
     async function startGame() {
       const welcome = document.getElementById('welcome');
       const startBtn = welcome.querySelector('.welcome-btn');
-      
+
       startBtn.textContent = 'GENERANDO EXPEDIENTE...';
       startBtn.disabled = true;
 
       try {
         const res = await fetch(`${WORKER_URL}/new-game`, { method: 'POST' });
         const data = await res.json();
-        
+
         if (data.ok) {
           showNotification('EXPEDIENTE GENERADO. COMIENZA LA CAZA.');
           welcome.classList.add('fade-out');
@@ -1379,7 +1491,7 @@
       const expDiv = document.getElementById('verdictExplanation');
 
       overlay.style.display = 'flex';
-      
+
       if (data.correct) {
         title.textContent = '¡CASO CERRADO!';
         title.className = 'verdict-title correct';
@@ -1647,10 +1759,10 @@
       if (!confirm(confirmMsg)) return;
 
       showNotification('BORRANDO MEMORIA...');
-      
+
       try {
         // Reset each witness in the backend
-        const resetPromises = WITNESSES.map(w => 
+        const resetPromises = WITNESSES.map(w =>
           fetch(`${WORKER_URL}/reset/${w.id}`, { method: 'DELETE' })
         );
         await Promise.all(resetPromises);
@@ -1667,7 +1779,7 @@
         const welcome = document.getElementById('welcome');
         welcome.style.display = 'flex';
         welcome.classList.remove('fade-out');
-        
+
         // Reset UI
         renderWitnessList();
         document.getElementById('messages').innerHTML = `
@@ -1678,7 +1790,7 @@
         `;
         document.getElementById('inputArea').style.display = 'none';
         document.getElementById('cluesList').innerHTML = '<p style="font-size:11px; color: var(--smoke); font-style:italic;">Aún no has recopilado pistas. Habla con los testigos.</p>';
-        
+
         showNotification('MEMORIA BORRADA. HAS PERDIDO EL JUEGO.');
       } catch (e) {
         console.error('Error resetting:', e);
