@@ -1,11 +1,11 @@
 /**
- * CASO 47 — Cloudflare Worker
+ * CASE 47 — Cloudflare Worker
  * 
- * Rutas:
- *   POST /chat/:witnessId     → Envía mensaje, recibe respuesta de texto
- *   POST /voice/:witnessId    → Genera audio con ElevenLabs para el último mensaje
- *   DELETE /reset/:witnessId  → Resetea la memoria del testigo
- *   GET  /status/:witnessId   → Devuelve estado actual (trust, mensajes, etc.)
+ * Routes:
+ *   POST /chat/:witnessId     → Send message, receive text response
+ *   POST /voice/:witnessId    → Generate audio with ElevenLabs for the last message
+ *   DELETE /reset/:witnessId  → Reset witness memory
+ *   GET  /status/:witnessId   → Returns current status (trust, messages, etc.)
  */
 
 export { WitnessDurableObject } from './witness.js';
@@ -44,7 +44,7 @@ export default {
           body: JSON.stringify(caseData)
         }));
 
-        // 3. Resetear todos los testigos
+        // 3. Reset all witnesses
         for (const witnessId of WITNESS_IDS) {
           const doId = env.WITNESS_DO.idFromName(witnessId);
           const witnessStub = env.WITNESS_DO.get(doId);
@@ -66,7 +66,7 @@ export default {
         return json(data, 200, corsHeaders);
       }
 
-      // ─── Rutas de Testigos (chat, status, reset, voice) ────────────────────
+      // ─── Witness Routes (chat, status, reset, voice) ────────────────────
       if (!id) {
         return json({ error: 'ID required' }, 400, corsHeaders);
       }
@@ -132,7 +132,7 @@ Important:
 - Each witness has a part of the truth. 
 - The culprit lies in their alibi but can give true clues about others.
 - The tone should be noir, mysterious.
-- Language: English.`;
+- Language: English. Strictly no Spanish.`;
 
   const response = await fetch(url, {
     method: 'POST',
@@ -195,7 +195,7 @@ async function generateVoice(text, voiceId, emotion, apiKey) {
     return null;  // Audio fails silently, text is still returned
   }
 
-  // Convierte el audio binario a base64 para enviarlo como JSON
+  // Convert binary audio to base64 to send via JSON
   const audioBuffer = await response.arrayBuffer();
   return arrayBufferToBase64(audioBuffer);
 }

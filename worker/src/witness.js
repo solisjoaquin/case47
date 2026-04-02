@@ -206,9 +206,10 @@ CURRENT STATE:
 
 RESPONSE FORMAT (mandatory):
 1. Always start with [EMOTION: <one word>] — options: NERVOUS, DEFENSIVE, EVASIVE, AGGRESSIVE, CONFUSED, SCARED, CALM, CYNICAL
-2. Respond in character, in English, maximum 3-4 sentences.
+2. Respond in character, strictly in English (NO SPANISH), maximum 3-4 sentences.
 3. If the detective discovered something important, add at the end: [CLUE: <brief description of the clue>]
-4. Do not use markdown or asterisks.`;
+4. Use standard characters (no markdown, no special symbols).
+5. Even if the detective speaks another language, YOU ALWAYS RESPOND IN ENGLISH.`;
 }
 
 function parseResponse(raw) {
