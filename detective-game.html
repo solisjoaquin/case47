@@ -1021,6 +1021,14 @@
     <div class="sidebar">
       <div class="sidebar-label">TESTIGOS — 4 IDENTIFICADOS</div>
       <div id="witnessList"></div>
+      <div style="padding: 20px; border-top: 1px solid rgba(201, 168, 76, 0.1); margin-top: auto;">
+        <button onclick="resetGame()" 
+          style="width: 100%; padding: 12px; background: transparent; border: 1px solid var(--blood); color: var(--blood); font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px; cursor: pointer; border-radius: 2px; transition: all 0.2s; opacity: 0.6;"
+          onmouseover="this.style.opacity='1'; this.style.background='rgba(139, 26, 26, 0.1)'"
+          onmouseout="this.style.opacity='0.6'; this.style.background='transparent'">
+          RESETEAR MEMORIA
+        </button>
+      </div>
     </div>
 
     <!-- CHAT -->
@@ -1476,6 +1484,50 @@
       showNotification('🎙 ElevenLabs: reproduciendo voz...');
       simulateVoice();
       // Real impl: POST to Cloudflare Worker → ElevenLabs TTS → stream audio
+    }
+
+    async function resetGame() {
+      const confirmMsg = "Resetting the memory indicates that you lose the game because you loose. Are you sure?";
+      if (!confirm(confirmMsg)) return;
+
+      showNotification('BORRANDO MEMORIA...');
+      
+      try {
+        // Reset each witness in the backend
+        const resetPromises = WITNESSES.map(w => 
+          fetch(`${WORKER_URL}/reset/${w.id}`, { method: 'DELETE' })
+        );
+        await Promise.all(resetPromises);
+
+        // Reset local state
+        conversations = {};
+        WITNESSES.forEach(w => conversations[w.id] = []);
+        trustLevels = {};
+        WITNESSES.forEach(w => trustLevels[w.id] = w.trust);
+        clues = [];
+        currentWitness = null;
+
+        // Return to welcome screen
+        const welcome = document.getElementById('welcome');
+        welcome.style.display = 'flex';
+        welcome.classList.remove('fade-out');
+        
+        // Reset UI
+        renderWitnessList();
+        document.getElementById('messages').innerHTML = `
+          <div class="empty-state">
+            <div class="icon">🔍</div>
+            <p>Selecciona un testigo del panel izquierdo para comenzar el interrogatorio.</p>
+          </div>
+        `;
+        document.getElementById('inputArea').style.display = 'none';
+        document.getElementById('cluesList').innerHTML = '<p style="font-size:11px; color: var(--smoke); font-style:italic;">Aún no has recopilado pistas. Habla con los testigos.</p>';
+        
+        showNotification('MEMORIA BORRADA. HAS PERDIDO EL JUEGO.');
+      } catch (e) {
+        console.error('Error resetting:', e);
+        showNotification('ERROR AL RESETEAR');
+      }
     }
 
     function showNotification(msg) {
