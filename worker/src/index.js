@@ -68,7 +68,7 @@ export default {
 
       // ─── Rutas de Testigos (chat, status, reset, voice) ────────────────────
       if (!id) {
-        return json({ error: 'ID requerido' }, 400, corsHeaders);
+        return json({ error: 'ID required' }, 400, corsHeaders);
       }
 
       const doId = env.WITNESS_DO.idFromName(id);
@@ -109,30 +109,30 @@ async function generateNewCase(apiKey) {
   const model = 'gemini-flash-lite-latest';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
-  const prompt = `Genera un caso de asesinato coherente para un juego de detectives tipo Clue.
-Hay 4 sospechosos: elena (gerente del hotel), marcos (chef), diana (pianista), rex (portero nocturno).
-La víctima es Victor Crane, un hombre de negocios adinerado.
+  const prompt = `Generate a coherent murder case for a Clue-style detective game.
+There are 4 suspects: elena (hotel manager), marcos (chef), diana (pianist), rex (night porter).
+The victim is Victor Crane, a wealthy businessman.
 
-Debes devolver exclusivamente un JSON con esta estructura:
+You must return exclusively a JSON with this structure:
 {
-  "culprit": "id_del_culpable",
-  "motive": "descripción del motivo",
-  "method": "cómo lo mató",
-  "alibi": "la coartada falsa que dice el culpable",
+  "culprit": "culprit_id",
+  "motive": "motive_description",
+  "method": "how they killed them",
+  "alibi": "the fake alibi the culprit tells",
   "cluesPerWitness": {
-    "elena": "lo que ella sabe o vio (pista fragmentada)",
-    "marcos": "lo que él sabe o vio",
-    "diana": "lo que ella sabe o vio",
-    "rex": "lo que él sabe o vio"
+    "elena": "what she knows or saw (fragmented clue)",
+    "marcos": "what he knows or saw",
+    "diana": "what she knows or saw",
+    "rex": "what he knows or saw"
   }
 }
 
-Importante:
-- El culpable debe ser uno de los 4 IDs: elena, marcos, diana, rex.
-- Cada testigo tiene una parte de la verdad. 
-- El culpable miente en su coartada pero puede dar pistas verdaderas sobre otros.
-- El tono debe ser de cine negro, misterioso.
-- Idioma: Español.`;
+Important:
+- The culprit must be one of the 4 IDs: elena, marcos, diana, rex.
+- Each witness has a part of the truth. 
+- The culprit lies in their alibi but can give true clues about others.
+- The tone should be noir, mysterious.
+- Language: English.`;
 
   const response = await fetch(url, {
     method: 'POST',
@@ -158,14 +158,14 @@ Importante:
 // ─── ElevenLabs TTS ────────────────────────────────────────────────────────
 
 const EMOTION_VOICE_SETTINGS = {
-  NERVIOSA:    { stability: 0.3, similarity_boost: 0.7, style: 0.6 },
-  DEFENSIVA:   { stability: 0.4, similarity_boost: 0.8, style: 0.5 },
-  EVASIVA:     { stability: 0.5, similarity_boost: 0.7, style: 0.3 },
-  AGRESIVA:    { stability: 0.2, similarity_boost: 0.9, style: 0.8 },
-  CONFUNDIDA:  { stability: 0.3, similarity_boost: 0.6, style: 0.4 },
-  ASUSTADA:    { stability: 0.2, similarity_boost: 0.8, style: 0.7 },
-  TRANQUILA:   { stability: 0.8, similarity_boost: 0.7, style: 0.2 },
-  CÍNICA:      { stability: 0.6, similarity_boost: 0.8, style: 0.5 },
+  NERVOUS:    { stability: 0.3, similarity_boost: 0.7, style: 0.6 },
+  DEFENSIVE:   { stability: 0.4, similarity_boost: 0.8, style: 0.5 },
+  EVASIVE:     { stability: 0.5, similarity_boost: 0.7, style: 0.3 },
+  AGGRESSIVE:    { stability: 0.2, similarity_boost: 0.9, style: 0.8 },
+  CONFUSED:  { stability: 0.3, similarity_boost: 0.6, style: 0.4 },
+  SCARED:    { stability: 0.2, similarity_boost: 0.8, style: 0.7 },
+  CALM:   { stability: 0.8, similarity_boost: 0.7, style: 0.2 },
+  CYNICAL:      { stability: 0.6, similarity_boost: 0.8, style: 0.5 },
   DEFAULT:     { stability: 0.5, similarity_boost: 0.75, style: 0.4 },
 };
 
@@ -183,7 +183,7 @@ async function generateVoice(text, voiceId, emotion, apiKey) {
       },
       body: JSON.stringify({
         text,
-        model_id: 'eleven_multilingual_v2',  // Soporta español
+        model_id: 'eleven_multilingual_v2',  // Supports English and others
         voice_settings: settings,
       }),
     }
@@ -192,7 +192,7 @@ async function generateVoice(text, voiceId, emotion, apiKey) {
   if (!response.ok) {
     const err = await response.text();
     console.error('ElevenLabs error:', err);
-    return null;  // Audio falla silenciosamente, el texto igual se devuelve
+    return null;  // Audio fails silently, text is still returned
   }
 
   // Convierte el audio binario a base64 para enviarlo como JSON

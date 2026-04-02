@@ -4,8 +4,8 @@ compatibility_date = "2024-01-01"
 compatibility_flags = ["nodejs_compat"]
 
 # ── Durable Objects ──────────────────────────────────────────────────────────
-# Un Durable Object por testigo — Cloudflare garantiza una sola instancia
-# por witnessId, en el edge más cercano al usuario.
+# One Durable Object per witness — Cloudflare guarantees a single instance
+# per witnessId, at the edge closest to the user.
 
 [[durable_objects.bindings]]
 name = "WITNESS_DO"
@@ -23,14 +23,14 @@ new_sqlite_classes = ["WitnessDurableObject"]
 tag = "v2"
 new_sqlite_classes = ["CaseDurableObject"]
 
-# ── Variables de entorno ──────────────────────────────────────────────────────
-# NO pongas las keys aquí directamente — usa `wrangler secret put` (ver README)
-# Estas son solo referencias a los secrets que defines por separado.
+# ── Environment variables ──────────────────────────────────────────────────────
+# DO NOT put keys directly here — use `wrangler secret put` (see README)
+# These are just references to the secrets you define separately.
 
 [vars]
 ENVIRONMENT = "production"
 
-# ── Configuración de desarrollo local ────────────────────────────────────────
+# ── Local development configuration ──────────────────────────────────────────
 [dev]
 port = 8787
 local_protocol = "http"

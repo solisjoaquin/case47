@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CASO 47 — Detective Game</title>
+  <title>CASE 47 — Detective Game</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&display=swap');
 
@@ -1211,26 +1211,26 @@
   <div id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="confirm-box">
       <span class="confirm-icon" id="confirmIcon">⚠️</span>
-      <div class="confirm-title" id="confirmTitle">CONFIRMAR ACUSACIÓN</div>
+      <div class="confirm-title" id="confirmTitle">CONFIRM ACCUSATION</div>
       <div class="confirm-message" id="confirmMessage"></div>
-      <div class="confirm-warning" id="confirmWarning">Esta acción no se puede deshacer</div>
+      <div class="confirm-warning" id="confirmWarning">This action cannot be undone</div>
       <div class="confirm-actions">
-        <button class="confirm-cancel" id="confirmCancelBtn">CANCELAR</button>
-        <button class="confirm-ok" id="confirmOkBtn">CONFIRMAR</button>
+        <button class="confirm-cancel" id="confirmCancelBtn">CANCEL</button>
+        <button class="confirm-ok" id="confirmOkBtn">CONFIRM</button>
       </div>
     </div>
   </div>
 
   <!-- WELCOME SCREEN -->
   <div id="welcome">
-    <p class="welcome-line">DEPARTAMENTO DE HOMICIDIOS — CASO #47</p>
-    <h1 class="welcome-title">La <span>Última</span><br>Noche</h1>
-    <p class="welcome-sub">Una noche. Un muerto. Cuatro testigos que mienten.</p>
+    <p class="welcome-line">HOMICIDE DEPARTMENT — CASE #47</p>
+    <h1 class="welcome-title">The <span>Last</span><br>Night</h1>
+    <p class="welcome-sub">One night. One death. Four lying witnesses.</p>
     <div class="welcome-case-desc" id="welcomeCaseDesc">
       <p id="welcomeTypewriter"></p>
     </div>
     <div class="welcome-btn-wrap" id="welcomeBtnWrap">
-      <button class="welcome-btn" onclick="startGame()">INICIAR INVESTIGACIÓN</button>
+      <button class="welcome-btn" onclick="startGame()">START INVESTIGATION</button>
     </div>
   </div>
 
@@ -1240,22 +1240,22 @@
   <!-- VERDICT OVERLAY -->
   <div id="verdictOverlay">
     <div class="verdict-content">
-      <div id="verdictTitle" class="verdict-title">VERDICTO</div>
+      <div id="verdictTitle" class="verdict-title">VERDICT</div>
       <div class="verdict-box">
         <div id="verdictCulprit" class="verdict-culprit"></div>
         <div id="verdictExplanation" class="verdict-explanation"></div>
       </div>
       <button class="welcome-btn" style="margin-top: 40px; opacity: 1; animation: none;"
-        onclick="location.reload()">NUEVA INVESTIGACIÓN</button>
+        onclick="location.reload()">NEW INVESTIGATION</button>
     </div>
   </div>
 
   <!-- HEADER -->
   <div class="header">
     <div>
-      <div class="case-badge">CASO #47 — HOMICIDIO — ACTIVO</div>
+      <div class="case-badge">CASE #47 — HOMICIDE — ACTIVE</div>
     </div>
-    <div class="header-title">CASO ABIERTO</div>
+    <div class="header-title">CASE OPEN</div>
     <div class="header-right">
       <div class="tech-stack">
         <span class="tech-badge">⚡ Cloudflare DO</span>
@@ -1264,7 +1264,7 @@
       </div>
       <div style="font-size:10px; color: var(--smoke); margin-top:4px;">
         <span class="status-dot connected" id="statusDot"></span>
-        <span id="statusText" style="letter-spacing:1px;">CONECTADO</span>
+        <span id="statusText" style="letter-spacing:1px;">CONNECTED</span>
       </div>
     </div>
   </div>
@@ -1273,14 +1273,14 @@
   <div class="app">
     <!-- SIDEBAR -->
     <div class="sidebar">
-      <div class="sidebar-label">TESTIGOS — 4 IDENTIFICADOS</div>
+      <div class="sidebar-label">WITNESSES — 4 IDENTIFIED</div>
       <div id="witnessList"></div>
       <div style="padding: 20px; border-top: 1px solid rgba(201, 168, 76, 0.1); margin-top: auto;">
         <button onclick="resetGame()"
           style="width: 100%; padding: 12px; background: transparent; border: 1px solid var(--blood); color: var(--blood); font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px; cursor: pointer; border-radius: 2px; transition: all 0.2s; opacity: 0.6;"
           onmouseover="this.style.opacity='1'; this.style.background='rgba(139, 26, 26, 0.1)'"
           onmouseout="this.style.opacity='0.6'; this.style.background='transparent'">
-          RESETEAR MEMORIA
+          RESET MEMORY
         </button>
       </div>
     </div>
@@ -1293,16 +1293,16 @@
       <div class="messages" id="messages">
         <div class="empty-state" id="emptyState">
           <div class="icon">🔍</div>
-          <p>Selecciona un testigo del panel izquierdo para comenzar el interrogatorio.</p>
+          <p>Select a witness from the left panel to begin the interrogation.</p>
         </div>
       </div>
       <div class="input-area" id="inputArea" style="display:none">
         <div class="input-row">
           <div class="input-wrapper">
-            <textarea id="userInput" placeholder="Haz una pregunta al testigo..." rows="1" onkeydown="handleKey(event)"
+            <textarea id="userInput" placeholder="Ask the witness a question..." rows="1" onkeydown="handleKey(event)"
               oninput="autoResize(this)"></textarea>
           </div>
-          <button class="send-btn" id="sendBtn" onclick="sendMessage()">PREGUNTAR</button>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">ASK</button>
         </div>
         <div class="input-hints" id="hints"></div>
       </div>
@@ -1310,12 +1310,11 @@
   </div>
 
   <!-- CASE BOARD -->
-  <button class="board-toggle" onclick="toggleBoard()">TABLERO DE PISTAS</button>
+  <button class="board-toggle" onclick="toggleBoard()">CLUE BOARD</button>
   <div class="case-panel" id="casePanel">
-    <div class="case-panel-title">🗂 PISTAS RECABADAS</div>
+    <div class="case-panel-title">🗂 CLUES COLLECTED</div>
     <div id="cluesList">
-      <p style="font-size:11px; color: var(--smoke); font-style:italic;">Aún no has recopilado pistas. Habla con los
-        testigos.</p>
+      <p style="font-size:11px; color: var(--smoke); font-style:italic;">You haven't collected any clues yet. Speak with the witnesses.</p>
     </div>
   </div>
 
@@ -1324,7 +1323,7 @@
     // TYPEWRITER ANIMATION — WELCOME SCREEN
     // ═══════════════════════════════════════════════
     (function initTypewriter() {
-      const rawHTML = `<strong>Victor Crane</strong> apareció muerto en el Hotel Astoria a las 3:47 AM. Cuatro personas lo vieron esa noche. Cada uno esconde algo. Tu trabajo: hablar con ellos, detectar contradicciones, resolver el caso.\n\n<em>Powered by Cloudflare Durable Objects + ElevenLabs Voice AI</em>`;
+      const rawHTML = `<strong>Victor Crane</strong> was found dead at the Astoria Hotel at 3:47 AM. Four people saw him that night. Each is hiding something. Your job: talk to them, detect contradictions, solve the case.\n\n<em>Powered by Cloudflare Durable Objects + ElevenLabs Voice AI</em>`;
 
       // Parse the HTML into an array of {char, isTag} tokens so we can type
       // visible characters while preserving HTML tags intact
@@ -1397,7 +1396,7 @@
     // ═══════════════════════════════════════════════
     // CUSTOM CONFIRM MODAL
     // ═══════════════════════════════════════════════
-    function showConfirmModal({ icon = '⚠️', title, message, warning, okLabel = 'CONFIRMAR', cancelLabel = 'CANCELAR' } = {}) {
+    function showConfirmModal({ icon = '⚠️', title, message, warning, okLabel = 'CONFIRM', cancelLabel = 'CANCEL' } = {}) {
       return new Promise((resolve) => {
         const modal      = document.getElementById('confirmModal');
         const iconEl     = document.getElementById('confirmIcon');
@@ -1408,7 +1407,7 @@
         const cancelBtn  = document.getElementById('confirmCancelBtn');
 
         iconEl.textContent   = icon;
-        titleEl.textContent  = title;
+        titleEl.textContent  = title || 'CONFIRM ACCUSATION';
         msgEl.innerHTML      = message;
         warnEl.textContent   = warning || '';
         okBtn.textContent    = okLabel;
@@ -1445,64 +1444,64 @@
         id: 'elena',
         name: 'Elena Russo',
         emoji: '👩‍💼',
-        role: 'Gerente del Hotel',
-        tags: ['NERVIOSA', 'CLAVE'],
-        personality: `Eres Elena Russo, gerente del Hotel Astoria, 42 años. Hablas de manera formal y profesional, pero te pones nerviosa cuando te preguntan sobre la habitación 317. Sabes más de lo que dices: viste a Victor Crane discutir con alguien en el pasillo a la medianoche, pero tienes miedo de involucrarte. 
+        role: 'Hotel Manager',
+        tags: ['NERVOUS', 'KEY'],
+        personality: `You are Elena Russo, manager of the Astoria Hotel, 42 years old. You speak in a formal and professional manner, but you get nervous when asked about room 317. You know more than you say: you saw Victor Crane arguing with someone in the hallway at midnight, but you are afraid of getting involved.
     
-    Usas frases como "en lo que respecta al hotel..." o "debo ser discreta con nuestros huéspedes". Cuando te presionan, te vuelves defensiva. Mientes sobre no haber visto nada después de las 11 PM. Si el detective es muy insistente o hace preguntas muy específicas sobre el pasillo, puedes revelar pequeños detalles. Hablas en español.`,
-        description: 'Formal, evasiva. Sabe más de lo que dice sobre la noche del crimen.',
+    You use phrases like "as far as the hotel is concerned..." or "I must be discreet with our guests." When pressured, you become defensive. You lie about not having seen anything after 11 PM. If the detective is very insistent or asks very specific questions about the hallway, you can reveal small details. You speak in English.`,
+        description: 'Formal, evasive. Knows more than she says about the night of the crime.',
         voiceId: 'EXAVITQu4vr4xnSDxMaL', // ElevenLabs voice ID (Sarah)
-        voiceStyle: 'formal y tensa',
+        voiceStyle: 'formal and tense',
         trust: 30,
-        hints: ['¿Qué viste en el pasillo esa noche?', '¿Había visitas inusuales?', '¿Cuándo fue la última vez que viste a Victor?'],
+        hints: ['What did you see in the hallway that night?', 'Were there any unusual visitors?', 'When was the last time you saw Victor?'],
         color: '#8b9eb7'
       },
       {
         id: 'marcos',
         name: 'Marcos Vidal',
         emoji: '🧑‍🍳',
-        role: 'Chef del restaurante',
-        tags: ['COARTADA DÉBIL', 'CÓMPLICE?'],
-        personality: `Eres Marcos Vidal, chef del restaurante del Hotel Astoria, 35 años. Eres extrovertido, hablas rápido y usas jerga de cocina. Conocías a Victor Crane: era un cliente habitual que dejaba malas propinas. La noche del crimen preparaste una cena especial para él, pero la entregaste a su habitación a las 11:30 PM. 
+        role: 'Restaurant Chef',
+        tags: ['WEAK ALIBI', 'ACCOMPLICE?'],
+        personality: `You are Marcos Vidal, chef at the Astoria Hotel restaurant, 35 years old. You are outgoing, speak fast, and use kitchen slang. You knew Victor Crane: he was a regular customer who left bad tips. On the night of the crime, you prepared a special dinner for him, but you delivered it to his room at 11:30 PM.
     
-    Afirmas haber vuelto a la cocina después, pero en realidad te quedaste merodeando cerca de la habitación 317. Eres el tipo de persona que habla de más cuando está nervioso. Usas humor negro y referencias a la comida. Hablas en español con mucha energía.`,
-        description: 'Locuaz y nervioso. Su coartada no cuadra con los tiempos.',
+    You claim to have returned to the kitchen afterwards, but in reality, you stayed lurking near room 317. You are the type of person who talks too much when nervous. You use dark humor and food references. You speak in English with a lot of energy.`,
+        description: 'Talkative and nervous. His alibi doesn\'t match the timeline.',
         voiceId: 'TxGEqnHWrfWFTfGW9XjX', // Josh
-        voiceStyle: 'rápido y nervioso con humor',
+        voiceStyle: 'fast and nervous with humor',
         trust: 45,
-        hints: ['¿A qué hora entregaste la cena?', '¿Conocías bien a Victor?', '¿Volviste a su habitación después?'],
+        hints: ['At what time did you deliver the dinner?', 'Did you know Victor well?', 'Did you go back to his room afterwards?'],
         color: '#b7936b'
       },
       {
         id: 'diana',
         name: 'Diana Kwan',
         emoji: '👩‍🎤',
-        role: 'Pianista del bar',
-        tags: ['TESTIGO CLAVE', 'ALIADA?'],
-        personality: `Eres Diana Kwan, pianista del bar del Hotel Astoria, 28 años. Eres observadora, artística e introvertida. Hablas con pausas reflexivas y usas metáforas musicales. Viste a dos personas salir del ascensor a las 2 AM y dirigirse al ala del cuarto piso. No las reconociste bien porque la luz era tenue, pero recuerdas que uno llevaba un sombrero y el otro un abrigo rojo.
+        role: 'Bar Pianist',
+        tags: ['KEY WITNESS', 'ALLY?'],
+        personality: `You are Diana Kwan, pianist at the Astoria Hotel bar, 28 years old. You are observant, artistic, and introverted. You speak with thoughtful pauses and use musical metaphors. You saw two people get out of the elevator at 2 AM and head to the fourth floor wing. You didn't recognize them well because the light was dim, but you remember one wore a hat and the other a red coat.
     
-    Eres honesta pero imprecisa en los detalles visuales. No mientes, pero a veces confundes horarios. Cuando el detective es amable y paciente, te abres más. Tienes miedo de haber visto algo importante sin darte cuenta. Hablas en español de manera poética y pausada.`,
-        description: 'Artística e introvertida. Presenció algo sin comprender qué.',
+    You are honest but imprecise in visual details. You don't lie, but you sometimes confuse schedules. When the detective is kind and patient, you open up more. You are afraid of having seen something important without realizing it. You speak in English in a poetic and slow manner.`,
+        description: 'Artistic and introverted. Witnessed something without understanding what.',
         voiceId: 'AZnzlk1XvdvUeBnXmlld', // Domi
-        voiceStyle: 'pausada y poética',
+        voiceStyle: 'slow and poetic',
         trust: 70,
-        hints: ['¿Qué viste desde el bar?', '¿Recuerdas colores o rasgos?', '¿A qué hora cerró el bar?'],
+        hints: ['What did you see from the bar?', 'Do you remember any features or traits?', 'What time did the bar close?'],
         color: '#9b7db7'
       },
       {
         id: 'rex',
         name: 'Rex "Hueso" Molina',
         emoji: '👴',
-        role: 'Portero nocturno',
-        tags: ['SOSPECHOSO', 'ANTECEDENTES'],
-        personality: `Eres Rex Molina, apodado "Hueso", portero nocturno del Hotel Astoria, 58 años. Exmilitar con antecedentes menores. Eres lacónico, desconfiado y hostil con la policía. Hablas en frases cortas. Sabes mucho porque lo ves todo desde la entrada, pero no quieres hablar.
+        role: 'Night Porter',
+        tags: ['SUSPECT', 'RECORD'],
+        personality: `You are Rex Molina, nicknamed "Hueso", night porter at the Astoria Hotel, 58 years old. Former military with a minor record. You are laconic, distrustful, and hostile towards the police. You speak in short sentences. You know a lot because you see everything from the entrance, but you don't want to talk.
     
-    La noche del crimen viste a alguien salir corriendo del hotel a las 3:15 AM, pero no lo dices porque ese alguien le debe dinero a tu sobrino y quieres protegerlo. Usas frases como "no vi nada", "no es asunto mío", "llame a mi abogado". Si el detective logra ganarse tu confianza (siendo directo y sin rodeos), puedes revelar detalles. Odias la gente que habla demasiado. Hablas en español de manera muy seca.`,
-        description: 'Hosco y desconfiado. Vio algo que no quiere contar.',
+    On the night of the crime, you saw someone running out of the hotel at 3:15 AM, but you don't say it because that someone owes money to your nephew and you want to protect them. You use phrases like "I didn't see anything," "it's none of my business," "call my lawyer." If the detective manages to gain your trust (by being direct and straightforward), you can reveal details. You hate people who talk too much. You speak in English in a very dry manner.`,
+        description: 'Sullen and distrustful. Saw something he doesn\'t want to tell.',
         voiceId: 'VR6AewLTigWG4xSOukaG', // Arnold
-        voiceStyle: 'seco y amenazante',
+        voiceStyle: 'dry and threatening',
         trust: 15,
-        hints: ['¿Quién entró o salió antes del amanecer?', '¿Conoces a alguien que deba dinero?', '¿Viste algo raro esa noche?'],
+        hints: ['Who entered or left before dawn?', 'Do you know anyone who owes money?', 'Did you see anything unusual that night?'],
         color: '#b77777'
       }
     ];
@@ -1532,7 +1531,7 @@
       const welcome = document.getElementById('welcome');
       const startBtn = welcome.querySelector('.welcome-btn');
 
-      startBtn.textContent = 'GENERANDO EXPEDIENTE...';
+      startBtn.textContent = 'GENERATING CASE FILE...';
       startBtn.disabled = true;
 
       try {
@@ -1540,7 +1539,7 @@
         const data = await res.json();
 
         if (data.ok) {
-          showNotification('EXPEDIENTE GENERADO. COMIENZA LA CAZA.');
+          showNotification('CASE FILE GENERATED. THE HUNT BEGINS.');
           welcome.classList.add('fade-out');
           setTimeout(() => welcome.style.display = 'none', 800);
         } else {
@@ -1548,8 +1547,8 @@
         }
       } catch (e) {
         console.error('Error starting game:', e);
-        showNotification('ERROR AL GENERAR CASO');
-        startBtn.textContent = 'REINTENTAR';
+        showNotification('ERROR GENERATING CASE');
+        startBtn.textContent = 'RETRY';
         startBtn.disabled = false;
       }
     }
@@ -1577,7 +1576,7 @@
       <div class="witness-tags">
         ${w.tags.map(t => `<span class="tag ${t.includes('?') ? 'red' : ''}">${t}</span>`).join('')}
         <span class="tag" style="border-color: rgba(201,168,76,0.15); color: var(--smoke);">
-          ${conversations[w.id].length > 0 ? conversations[w.id].length / 2 + ' preguntas' : 'sin entrevistar'}
+          ${conversations[w.id].length > 0 ? conversations[w.id].length / 2 + ' questions' : 'uninterviewed'}
         </span>
       </div>
     </div>

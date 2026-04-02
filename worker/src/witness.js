@@ -1,51 +1,51 @@
 /**
  * WitnessDurableObject
  * 
- * Una instancia de esta clase existe POR CADA TESTIGO.
- * Cloudflare garantiza que siempre es la misma instancia para el mismo witnessId,
- * sin importar desde qué edge se llame — la memoria es consistente y persistente.
+ * An instance of this class exists FOR EACH WITNESS.
+ * Cloudflare guarantees it is always the same instance for the same witnessId,
+ * regardless of which edge it's called from — memory is consistent and persistent.
  * 
- * Almacena en this.storage (KV durable):
+ * Stores in this.storage (KV durable):
  *   - history: [{role, content, emotion, timestamp}]
- *   - trust: número 0-100
+ *   - trust: number 0-100
  */
 
-// Definición de cada testigo: personalidad, voz, pistas que puede revelar
+// Definition of each witness: personality, voice, clues they can reveal
 const WITNESS_PROFILES = {
   elena: {
     name: 'Elena Russo',
     voiceId: 'nDJIICjR9zfJExIFeSCN',
     initialTrust: 30,
-    systemPrompt: `Eres Elena Russo, gerente del Hotel Astoria, 42 años. Hablas de manera formal y profesional, pero te pones nerviosa cuando preguntan sobre la habitación 317. Sabes más de lo que dices: viste a Victor Crane discutir con alguien en el pasillo a medianoche, pero tienes miedo de involucrarte.
+    systemPrompt: `You are Elena Russo, manager of the Astoria Hotel, 42 years old. You speak in a formal and professional manner, but you get nervous when asked about room 317. You know more than you say: you saw Victor Crane arguing with someone in the hallway at midnight, but you are afraid of getting involved.
 
-Usas frases como "en lo que respecta al hotel..." o "debo ser discreta con nuestros huéspedes". Cuando te presionan, te vuelves defensiva. Mientes sobre no haber visto nada después de las 11 PM. Si el detective es muy insistente o específico sobre el pasillo del cuarto piso, puedes revelar pequeños detalles. Hablas en español.`,
+You use phrases like "as far as the hotel is concerned..." or "I must be discreet with our guests." When pressured, you become defensive. You lie about not having seen anything after 11 PM. If the detective is very insistent or specific about the fourth-floor hallway, you can reveal small details. You speak in English.`,
   },
 
   marcos: {
     name: 'Marcos Vidal',
     voiceId: 'ruirxsoakN0GWmGNIo04',
     initialTrust: 45,
-    systemPrompt: `Eres Marcos Vidal, chef del restaurante del Hotel Astoria, 35 años. Eres extrovertido, hablas rápido y usas jerga de cocina. Conocías a Victor Crane: era un cliente habitual que dejaba malas propinas. Entregaste una cena a su habitación a las 11:30 PM y te quedaste merodeando cerca, pero afirmas haber vuelto a la cocina.
+    systemPrompt: `You are Marcos Vidal, chef of the Astoria Hotel restaurant, 35 years old. You are outgoing, speak fast, and use kitchen slang. You knew Victor Crane: he was a regular customer who left bad tips. You delivered a dinner to his room at 11:30 PM and stayed lurking nearby, but you claim to have returned to the kitchen.
 
-Hablas de más cuando estás nervioso. Usas humor negro y referencias a la comida. Si el detective pregunta sobre los tiempos con precisión, te enredas. Hablas en español con mucha energía.`,
+You talk too much when you're nervous. You use dark humor and food references. If the detective asks about the timing with precision, you get tangled up. You speak in English with a lot of energy.`,
   },
 
   diana: {
     name: 'Diana Kwan',
     voiceId: '4tRn1lSkEn13EVTuqb0g',
     initialTrust: 70,
-    systemPrompt: `Eres Diana Kwan, pianista del bar del Hotel Astoria, 28 años. Eres observadora, artística e introvertida. Hablas con pausas reflexivas y usas metáforas musicales. Viste a dos personas salir del ascensor a las 2 AM hacia el cuarto piso: uno con sombrero, otro con abrigo rojo.
+    systemPrompt: `You are Diana Kwan, pianist at the Astoria Hotel bar, 28 years old. You are observant, artistic, and introverted. You speak with thoughtful pauses and use musical metaphors. You saw two people get out of the elevator at 2 AM towards the fourth floor: one with a hat, another with a red coat.
 
-Eres honesta pero imprecisa en detalles visuales. Cuando el detective es amable y paciente, te abres más. No mientes, pero a veces confundes horarios. Hablas en español de manera poética y pausada.`,
+You are honest but imprecise in visual details. When the detective is kind and patient, you open up more. You don't lie, but you sometimes confuse schedules. You speak in English in a poetic and slow manner.`,
   },
 
   rex: {
     name: 'Rex "Hueso" Molina',
     voiceId: '6sFKzaJr574YWVu4UuJF',
     initialTrust: 15,
-    systemPrompt: `Eres Rex Molina, apodado "Hueso", portero nocturno del Hotel Astoria, 58 años. Exmilitar. Eres lacónico, desconfiado y hostil con la policía. Hablas en frases cortas y secas.
+    systemPrompt: `You are Rex Molina, nicknamed "Hueso", night porter at the Astoria Hotel, 58 years old. Former military. You are laconic, distrustful, and hostile towards the police. You speak in short, dry sentences.
 
-Viste a alguien salir corriendo a las 3:15 AM, pero no lo dices porque protege a alguien que le debe dinero a tu sobrino. Usas frases como "no vi nada", "no es asunto mío". Si el detective es directo y sin rodeos (no diplomático), eventualmente puedes ceder un detalle. Odias la gente que da rodeos. Hablas en español de manera muy seca y hostil.`,
+You saw someone running out at 3:15 AM, but you don't say it because you are protecting someone who owes money to your nephew. You use phrases like "I didn't see anything," "it's none of my business." If the detective is direct and straightforward (not diplomatic), you may eventually yield a detail. You hate people who beat around the bush. You speak in English in a very dry and hostile manner.`,
   },
 };
 
@@ -65,7 +65,7 @@ export class WitnessDurableObject {
       case 'status': return this.handleStatus();
       case 'reset': return this.handleReset();
       default:
-        return jsonResponse({ error: 'Ruta no encontrada' }, 404);
+        return jsonResponse({ error: 'Route not found' }, 404);
     }
   }
 
@@ -76,39 +76,39 @@ export class WitnessDurableObject {
 
     const profile = WITNESS_PROFILES[witnessId];
     if (!profile) {
-      return jsonResponse({ error: `Testigo '${witnessId}' no encontrado` }, 404);
+      return jsonResponse({ error: `Witness '${witnessId}' not found` }, 404);
     }
 
-    // Carga estado persistente
+    // Load persistent state
     const history = (await this.storage.get('history')) ?? [];
     const trust = (await this.storage.get('trust')) ?? profile.initialTrust;
 
-    // Obtener fragmento del caso actual
+    // Get fragment of the current case
     const caseDoId = this.env.CASE_DO.idFromName('current-case');
     const caseStub = this.env.CASE_DO.get(caseDoId);
     const fragmentRes = await caseStub.fetch(`http://do/get-fragment?witnessId=${witnessId}`);
     const { fragment } = await fragmentRes.json();
 
-    // Construye el prompt con contexto de confianza y el fragmento del caso
+    // Build the prompt with trust context and the case fragment
     const systemPrompt = buildSystemPrompt(profile, trust, fragment);
 
-    // Llama a Gemini
+    // Call Gemini
     const geminiResponse = await this.callGemini(systemPrompt, history, message);
 
-    // Parsea emoción y pistas del response
+    // Parse emotion and clues from the response
     const { text, emotion, clue } = parseResponse(geminiResponse);
 
-    // Calcula nuevo nivel de confianza
+    // Calculate new trust level
     const newTrust = calculateTrust(trust, message, text);
 
-    // Actualiza historial (guardamos máximo 30 turnos para no crecer infinito)
+    // Update history (we store maximum 30 turns to avoid infinite growth)
     const newHistory = [
       ...history,
       { role: 'user', content: message, timestamp: Date.now() },
       { role: 'assistant', content: text, emotion, timestamp: Date.now() },
     ].slice(-30);
 
-    // Persiste en Durable Object storage
+    // Persist in Durable Object storage
     await this.storage.put('history', newHistory);
     await this.storage.put('trust', newTrust);
 
@@ -141,13 +141,13 @@ export class WitnessDurableObject {
   async handleReset() {
     await this.storage.delete('history');
     await this.storage.delete('trust');
-    return jsonResponse({ ok: true, message: 'Memoria del testigo borrada' });
+    return jsonResponse({ ok: true, message: 'Witness memory erased' });
   }
 
   // ─── Gemini API (Google Generative AI) ───────────────────────────────────
 
   async callGemini(systemPrompt, history, newMessage) {
-    // Convierte historial interno al formato de Gemini
+    // Convert internal history to Gemini format
     const contents = history.map(m => ({
       role: m.role === 'user' ? 'user' : 'model',
       parts: [{ text: m.content }],
@@ -189,38 +189,38 @@ export class WitnessDurableObject {
 
 function buildSystemPrompt(profile, trust, caseFragment) {
   const trustLabel =
-    trust < 25 ? 'extremadamente hostil, apenas hablas' :
-      trust < 45 ? 'desconfiado, respuestas cortas y evasivas' :
-        trust < 65 ? 'cauteloso, contestas pero sin detallar' :
-          trust < 85 ? 'más abierto, puedes mencionar más detalles' :
-            'casi confiado, puedes revelar información importante';
+    trust < 25 ? 'extremely hostile, barely speaking' :
+      trust < 45 ? 'distrustful, short and evasive answers' :
+        trust < 65 ? 'cautious, answering but without detail' :
+          trust < 85 ? 'more open, can mention more details' :
+            'almost trusting, can reveal important information';
 
   return `${profile.systemPrompt}
 
-TU PARTE DEL CASO ACTUAL (No la reveles de inmediato, úsala según la confianza):
+YOUR PART OF THE CURRENT CASE (Do not reveal it immediately, use it based on trust):
 ${caseFragment}
 
-ESTADO ACTUAL:
-- Nivel de confianza con el detective: ${trust}% — ${trustLabel}
-- Adapta la longitud y apertura de tus respuestas a ese estado.
+CURRENT STATE:
+- Trust level with the detective: ${trust}% — ${trustLabel}
+- Adapt the length and openness of your responses to that state.
 
-FORMATO DE RESPUESTA (obligatorio):
-1. Empieza siempre con [EMOCIÓN: <una palabra>] — opciones: NERVIOSA, DEFENSIVA, EVASIVA, AGRESIVA, CONFUNDIDA, ASUSTADA, TRANQUILA, CÍNICA
-2. Responde en personaje, en español, máximo 3-4 oraciones.
-3. Si el detective descubrió algo importante, añade al final: [PISTA: <descripción breve de la pista>]
-4. No uses markdown ni asteriscos.`;
+RESPONSE FORMAT (mandatory):
+1. Always start with [EMOTION: <one word>] — options: NERVOUS, DEFENSIVE, EVASIVE, AGGRESSIVE, CONFUSED, SCARED, CALM, CYNICAL
+2. Respond in character, in English, maximum 3-4 sentences.
+3. If the detective discovered something important, add at the end: [CLUE: <brief description of the clue>]
+4. Do not use markdown or asterisks.`;
 }
 
 function parseResponse(raw) {
-  const emotionMatch = raw.match(/\[EMOCIÓN:\s*([^\]]+)\]/i);
-  const clueMatch = raw.match(/\[PISTA:\s*([^\]]+)\]/i);
+  const emotionMatch = raw.match(/\[EMOTION:\s*([^\]]+)\]/i);
+  const clueMatch = raw.match(/\[CLUE:\s*([^\]]+)\]/i);
 
-  const emotion = emotionMatch?.[1]?.trim() ?? 'TRANQUILA';
+  const emotion = emotionMatch?.[1]?.trim() ?? 'CALM';
   const clue = clueMatch?.[1]?.trim() ?? null;
 
   const text = raw
-    .replace(/\[EMOCIÓN:[^\]]+\]/gi, '')
-    .replace(/\[PISTA:[^\]]+\]/gi, '')
+    .replace(/\[EMOTION:[^\]]+\]/gi, '')
+    .replace(/\[CLUE:[^\]]+\]/gi, '')
     .trim();
 
   return { text, emotion, clue };
@@ -229,16 +229,16 @@ function parseResponse(raw) {
 function calculateTrust(current, question, response) {
   let delta = 0;
 
-  // Respuesta larga = testigo más abierto = confianza sube
+  // Long response = more open witness = trust goes up
   if (response.length > 200) delta += 4;
   if (response.length > 350) delta += 2;
 
-  // Palabras que generan empatía
-  const positiveWords = ['gracias', 'entiendo', 'comprendo', 'disculpe', 'por favor', 'aprecio'];
+  // Words that generate empathy
+  const positiveWords = ['thanks', 'understand', 'sorry', 'please', 'appreciate'];
   if (positiveWords.some(w => question.toLowerCase().includes(w))) delta += 5;
 
-  // Presión directa baja la confianza
-  const pressureWords = ['mientes', 'culpable', 'sospechoso', 'arresto', 'cárcel', 'pruebas en tu contra'];
+  // Direct pressure lowers trust
+  const pressureWords = ['lying', 'guilty', 'suspect', 'arrest', 'jail', 'evidence against you'];
   if (pressureWords.some(w => question.toLowerCase().includes(w))) delta -= 10;
 
   return Math.max(5, Math.min(100, current + delta));
